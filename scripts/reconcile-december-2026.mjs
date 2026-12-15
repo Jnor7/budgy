@@ -72,6 +72,7 @@ try{
     {title:"Avance Teddy",amount:50,type:"depense",category:"Avance / prêt",bucket:"Variable",scope:"Personnel",date:"2026-12-14",note:"Somme prêtée ; contrepartie suivie en créance.",account:"Revolut",payment:"paid",exceptional:true,excludeAverage:true,ownerAdvance:true},
     {title:"À recevoir — Teddy",amount:50,type:"revenu",category:"Créance",bucket:"Rentrées",scope:"Personnel",date:"2026-12-31",account:"Revolut",payment:"planned",earned:false},
     {title:"Remboursement Christella — restaurant",amount:25,type:"revenu",category:"Remboursement",bucket:"Rentrées",scope:"Personnel",date:"2026-12-12",account:"Revolut",payment:"received",earned:false},
+    {title:"Loyer Mennecy",amount:1368.78,type:"depense",category:"Logement",bucket:"Charges fixes",scope:"Personnel",date:"2026-11-22",note:"Débit réel Essonne Habitat. Montant exceptionnel de novembre ; la base future reste 660 €.",account:"Revolut",payment:"paid",exceptional:true},
     {title:"Alibaba — distributeurs automatiques",amount:2760.24,type:"depense",category:"Investissement business",bucket:"Business",scope:"Business",date:"2026-11-16",note:"Première partie de la commande Alibaba. Deuxième partie prévue en janvier 2027, montant à confirmer.",account:"Revolut",payment:"paid",exceptional:true,excludeAverage:true,context:"BUSINESS_DISTRIBUTEURS",businessProject:"Distributeurs automatiques"},
     {title:"INPI — création GetYourWig",amount:21.74,type:"depense",category:"Frais de création",bucket:"Business",scope:"Business",date:"2026-11-13",account:"Revolut",payment:"paid",exceptional:true,excludeAverage:true,context:"BUSINESS_WIGS",businessProject:"GetYourWig"},
     {title:"IONOS — novembre",amount:1.20,type:"depense",category:"Abonnement business",bucket:"Business",scope:"Business",date:"2026-11-20",account:"Revolut",payment:"paid",businessProject:"GetYourWig"},
@@ -83,6 +84,8 @@ try{
 
   const tenant=(await client.query("select id from tenants where user_id=$1 and lower(trim(name))='destin' limit 1",[userId])).rows[0];
   if(tenant){
+    await client.query("update rent_payments set amount_due=350,amount_received=300,carry_over=0,is_paid=false,paid_date='2026-09-17',note='300 € reçus via Jerry' where user_id=$1 and tenant_id=$2 and year=2026 and month=9",[userId,tenant.id]);
+    await client.query("update rent_payments set amount_due=400,amount_received=500,carry_over=50,is_paid=true,paid_date='2026-10-19',note='500 € reçus via Jerry' where user_id=$1 and tenant_id=$2 and year=2026 and month=10",[userId,tenant.id]);
     const nov=(await client.query("select id from rent_payments where user_id=$1 and tenant_id=$2 and year=2026 and month=11 order by id limit 1",[userId,tenant.id])).rows[0];
     if(nov) await client.query("update rent_payments set is_paid=false,paid_date=null,amount_due=350,amount_received=0,carry_over=0,note='Aucun règlement identifié pour novembre' where id=$1",[nov.id]);
     else await client.query("insert into rent_payments(user_id,tenant_id,month,year,is_paid,amount_due,amount_received,carry_over,note) values($1,$2,11,2026,false,350,0,0,'Aucun règlement identifié pour novembre')",[userId,tenant.id]);
