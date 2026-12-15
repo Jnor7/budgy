@@ -26,7 +26,7 @@ async function inspect(request: Request) {
       budget: await q("select id,title,amount,potential_amount,type,category,bucket,scope,date,status,account_name,payment_status,affects_projection,is_archived,is_exceptional,exclude_from_average,context,business_project,counts_as_earned_income,recurring_key,rollover_status from budget_entries where user_id=$1 and date between '2026-09-01' and '2027-01-31' order by date,title", [userId]),
       subscriptions: await q("select id,title,amount,due_day,category,scope,is_active,note,currency,lifecycle_status,next_expected_payment,payment_account from subscriptions where user_id=$1 order by title", [userId]),
       tenants: await q("select * from tenants where user_id=$1 order by name", [userId]),
-      rentPayments: await q("select * from rent_payments where user_id=$1 and year=2026 and month between 9 and 12 order by year,month,date", [userId]),
+      rentPayments: await q("select * from rent_payments where user_id=$1 and year=2026 and month between 9 and 12 order by year,month,id", [userId]),
       tenantDebts: await q("select * from tenant_debts where user_id=$1 order by year,month,label", [userId]),
       businesses: await q("select * from businesses where user_id=$1 order by name", [userId]),
       businessTransactions: await q("select id,business_id,title,type,amount,category,date,note,transaction_kind,original_amount,original_currency,converted_amount,reporting_currency,payment_status,amount_paid,status from business_transactions where user_id=$1 and date between '2026-09-01' and '2026-12-31' order by date,title", [userId]),
