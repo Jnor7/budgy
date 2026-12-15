@@ -5,11 +5,12 @@ export const runtime = "nodejs";
 
 function authorized(request: Request) {
   const expected = process.env.BUDGY_RECONCILE_TOKEN;
-  const received = request.headers.get("x-budgy-reconcile-token");
+  const url = new URL(request.url);
+  const received = request.headers.get("x-budgy-reconcile-token") || url.searchParams.get("k");
   return Boolean(expected && received && received === expected);
 }
 
-export async function POST(request: Request) {
+async function inspect(request: Request) {
   if (!authorized(request)) return NextResponse.json({ ok: false }, { status: 401 });
   const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!connectionString) return NextResponse.json({ ok: false, error: "database_unconfigured" }, { status: 503 });
@@ -19,7 +20,6 @@ export async function POST(request: Request) {
     const profile = await client.query("select user_id as id, username from profiles where lower(username)=lower('Jnor7')");
     if (profile.rowCount !== 1) return NextResponse.json({ ok: false, error: "profile_not_found" }, { status: 409 });
     const userId = profile.rows[0].id;
-
     const q = async (sql: string, params: unknown[] = []) => (await client.query(sql, params)).rows;
     const result = {
       accounts: await q("select id,name,account_type,balance,snapshot_date,include_in_cash,note from finance_accounts where user_id=$1 order by name", [userId]),
@@ -41,3 +41,6 @@ export async function POST(request: Request) {
     await client.end();
   }
 }
+
+export async function GET(request: Request) { return inspect(request); }
+export async function POST(request: Request) { return inspect(request); }
