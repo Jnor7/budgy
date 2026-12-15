@@ -51,7 +51,7 @@ async function upsertBudget(client: pg.Client, userId: string, item: BudgetItem)
       `insert into budget_entries(user_id,title,amount,type,category,bucket,scope,date,note,potential_amount,status,
        account_name,payment_status,affects_projection,is_exceptional,exclude_from_average,context,business_project,
        owner_advance,counts_as_earned_income,recurring_key)
-       values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
+       values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
       [userId,...values],
     );
   }
