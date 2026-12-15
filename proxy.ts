@@ -44,7 +44,7 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAuthPage = pathname.startsWith("/auth");
   // Les endpoints officiels Neon Auth restent joignables avec ou sans session.
-  if (pathname === "/api/admin/reconcile-20261215" || pathname.startsWith("/api/auth") || !usesNeon) return NextResponse.next({ request });
+  if (pathname.startsWith("/api/auth") || !usesNeon) return NextResponse.next({ request });
 
   const { probe, cookies } = await probeSession(request);
   const decision = decideAccess(probe, isAuthPage);
