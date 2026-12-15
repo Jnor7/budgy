@@ -30,10 +30,30 @@ async function inspect(request: Request) {
       tenantDebts: await q("select * from tenant_debts where user_id=$1 order by year,month,label", [userId]),
       businesses: await q("select * from businesses where user_id=$1 order by name", [userId]),
       businessTransactions: await q("select id,business_id,title,type,amount,category,date,note,transaction_kind,original_amount,original_currency,converted_amount,reporting_currency,payment_status,amount_paid,status from business_transactions where user_id=$1 and date between '2026-09-01' and '2026-12-31' order by date,title", [userId]),
+      businessPayments: await q("select id,business_id,transaction_id,amount_original,currency,exchange_rate,amount_reporting,reporting_currency,date,method,note from business_payments where user_id=$1 order by date,id", [userId]),
+      businessContacts: await q("select id,business_id,name,type,email,phone,note from business_contacts where user_id=$1 order by name", [userId]),
       financeProjects: await q("select * from finance_projects where user_id=$1 order by name", [userId]),
       financeDebts: await q("select * from finance_debts where user_id=$1 order by name", [userId]),
       provisions: await q("select * from finance_provisions where user_id=$1 order by target_date,name", [userId]),
     };
+    const mode = new URL(request.url).searchParams.get("view");
+    if (mode === "focus") {
+      return NextResponse.json({ ok: true, result: {
+        accounts: result.accounts,
+        budget: result.budget.filter((x: any) => new Date(x.date) >= new Date("2026-11-01")),
+        subscriptions: result.subscriptions,
+        tenants: result.tenants,
+        rentPayments: result.rentPayments,
+        tenantDebts: result.tenantDebts,
+        businesses: result.businesses,
+        businessTransactions: result.businessTransactions,
+        businessPayments: result.businessPayments,
+        businessContacts: result.businessContacts,
+        financeProjects: result.financeProjects,
+        financeDebts: result.financeDebts,
+        provisions: result.provisions
+      }});
+    }
     return NextResponse.json({ ok: true, result });
   } catch (error) {
     return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "unknown" }, { status: 500 });
